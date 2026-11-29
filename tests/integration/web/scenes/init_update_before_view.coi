@@ -1,0 +1,19 @@
+// a method called from init sets state the view shows: the view is built with it, and nothing
+// tries to update elements that don't exist yet
+component Scene {
+    mut int level = 0;
+    mut bool low = false;
+    def sync(int v) : void {
+        level = v;
+        low = v < 25;
+    }
+    init { sync(10); }
+    def raise() : void { sync(level + 30); }
+    view {
+        <div>
+            <button class="raise" onclick={raise}>raise</button>
+            <p class={low ? "meter low" : "meter"} style="width: ${level}px;">{level}</p>
+        </div>
+    }
+}
+app { root = Scene; }

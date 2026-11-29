@@ -1332,6 +1332,9 @@ std::string Component::to_webcc(CompilerSession &session)
     for (const auto &[key, binding] : element_attr_bindings)
     {
         ss << "    void " << binding.method_name << "() {\n";
+        // init runs before the view: nothing to update yet
+        if (key.element_id >= 0)
+            ss << "        if (!_el[" << key.element_id << "].is_valid()) return;\n";
         if (binding.guard.empty())
         {
             ss << "        " << binding.update_code << "\n";
