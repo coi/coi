@@ -894,6 +894,22 @@ int main()
                 }
             }
 
+            // the namespace's own handle type also gets its handle-less functions
+            if (handle_type == ns_type)
+            {
+                for (const auto *cmd : namespace_utils)
+                {
+                    std::string coi_name = to_camel_case(cmd->func_name);
+                    std::string return_type = to_coi_type(cmd->return_type, cmd->return_handle_type, cmd->return_enum_type);
+                    if (return_type.empty())
+                        return_type = "void";
+                    out << "    @map(\"" << ns << "::" << cmd->func_name << "\")\n";
+                    out << "    shared def " << coi_name << "(";
+                    emit_param_list(out, defs, *cmd, 0);
+                    out << "): " << return_type << "\n\n";
+                }
+            }
+
             // Instance methods
             if (methods_by_handle.count(handle_type))
             {
@@ -959,7 +975,8 @@ int main()
 
         // Generate namespace utilities as a type with shared methods (e.g., Storage.clear, System.log)
         // These are types with only shared (static) methods - not instantiable
-        if (!namespace_utils.empty() || !page_events(defs, ns).empty())
+        // skipped when the namespace type is a handle type, its block has them
+        if ((!namespace_utils.empty() || !page_events(defs, ns).empty()) && !all_handle_types.count(ns_type))
         {
             // Check if we already generated this type (with factories or instance methods)
             if (!all_handle_types.count(ns_type))
@@ -972,12 +989,6 @@ int main()
                 out << "type " << ns_type << " {\n";
                 out << "    // Shared methods (call as " << ns_type << ".methodName(...))\n";
             }
-            else
-            {
-                // Type already exists, just add a comment
-                out << "    // Additional shared methods\n";
-            }
-
             for (const auto *cmd : namespace_utils)
             {
                 std::string coi_name = to_camel_case(cmd->func_name);

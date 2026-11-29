@@ -138,6 +138,14 @@ set_loop
 get_current_time
 get_duration
 
+[sound]
+# LOADED or ERROR
+load +events
+play
+set_master_volume
+is_loaded
+free
+
 [compression]
 compress +events
 decompress +events

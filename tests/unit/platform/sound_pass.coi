@@ -1,0 +1,14 @@
+// Test: Sound load, play with volume and rate, master volume
+component App {
+    mut Sound pop;
+    mut bool ready = false;
+    def loaded() : void { ready = true; }
+    def tap() : void {
+        if (pop.isLoaded() == 1) pop.play(0.5, 1.2);
+        Sound.setMasterVolume(0.8);
+    }
+    init { pop = Sound.load("pop.wav", &onLoaded = loaded); }
+    view { <button onclick={tap}>{ready ? "pop" : "..."}</button> }
+}
+
+app { root = App; }
