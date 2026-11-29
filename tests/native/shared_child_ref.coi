@@ -1,0 +1,30 @@
+// a component handed down by reference keeps its owner's change hooks: the holder of the
+// reference calls its methods and the owner still shows the change
+module SharedChildRef;
+
+component Volume {
+    pub mut bool muted = false;
+    pub def toggle() : void { muted = !muted; }
+}
+
+component Panel(mut Volume& vol) {
+    def flip() : void { vol.toggle(); }
+    view { <button class="flip" onclick={flip}>flip</button> }
+}
+
+component Owner {
+    mut Volume vol;
+    view {
+        <div>
+            <b class="state">{vol.muted ? "muted" : "loud"}</b>
+            <Panel &vol={vol} />
+        </div>
+    }
+}
+
+test "the owner hears a change made through a reference" {
+    Mounted m = mount(Owner());
+    expect(m.text(".state") == "loud");
+    m.click(".flip");
+    expect(m.text(".state") == "muted");
+}

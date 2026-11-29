@@ -2055,11 +2055,16 @@ std::string Component::to_webcc(CompilerSession &session)
     auto emit_nested_component_reactivity = [&]() {
         for (const auto &param : params)
         {
+            // a referenced component's hooks belong to its owner
+            if (param->is_reference)
+                continue;
             auto it = session.component_info.find(resolve_component_type(param->type));
             if (it != session.component_info.end() && !it->second.pub_mut_members.empty())
             {
                 for (const auto &member : it->second.pub_mut_members)
                 {
+                    if (!generated_updaters.count(member))
+                        continue;
                     std::string callback_name = make_callback_name(member);
                     ss << "        " << cpp_name(param->name) << "." << callback_name << " = [this]() { _update_" << member << "(); };\n";
                 }
