@@ -814,6 +814,14 @@ mount { music = Audio.load("assets/song.mp3"); music.setVolume(0.8); }
 // play() pause() setVolume(0.0..1.0) setLoop(1|0) getCurrentTime() getDuration()
 ```
 
+### Sound
+```coi
+mut Sound pop;                              // short sounds: decoded once, instant, can overlap
+mount { pop = Sound.load("assets/pop.wav"); }  // &onLoaded / &onError
+pop.play(0.8, 1.0);                         // volume, rate (1 = original pitch); silent until loaded
+Sound.setMasterVolume(0.0);                 // all sounds; audio wakes on the first touch
+```
+
 ### System
 ```coi
 System.log(msg)  System.warn(msg)  System.error(msg)

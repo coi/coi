@@ -338,6 +338,38 @@ component MusicPlayer {
 }
 ```
 
+
+## Sound
+
+Short sounds through Web Audio: decoded once, played from memory, overlapping, with no delay. Use it
+for effects and taps; use `Audio` for music and long files.
+
+### Methods
+
+| Method | Description |
+|--------|-------------|
+| `Sound.load(string src)` | Fetch and decode a sound (static), `&onLoaded` / `&onError` when done |
+| `play(float volume = 1, float rate = 1)` | Play it; rate 1 is the original pitch, 2 an octave up |
+| `isLoaded()` | 1 once it can play |
+| `Sound.setMasterVolume(float vol)` | Volume of every sound (static), 0 for silence |
+| `free()` | Let the sound go |
+
+Browsers start audio only after a user gesture; the first touch or key press wakes it.
+
+### Example
+
+```tsx
+component Drum {
+    mut Sound hit;
+
+    mount { hit = Sound.load("hit.wav"); }
+
+    def tap() : void { hit.play(0.8, 1.0); }
+
+    view { <button onclick={tap}>Hit</button> }
+}
+```
+
 ## System
 
 Logging, page title, time, and URL navigation.
@@ -1193,6 +1225,7 @@ These names are taken: an enum of your own can't be called `ReadyState`. An unkn
 | `Canvas`     | 2D drawing, paths, text, images, transformations |
 | `Image`      | Image loading for canvas rendering               |
 | `Audio`      | Audio playback, volume, looping, playback position |
+| `Sound`      | Short sounds: decoded once, instant, overlapping  |
 | `Storage`    | Local storage (setItem, getItem, removeItem, clear) |
 | `System`     | Logging, page title, time, URL navigation |
 | `Math`       | Math functions, constants, random numbers        |

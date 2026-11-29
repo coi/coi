@@ -42,7 +42,7 @@ A modern, component-based language for building reactive web apps.
 - **Integrated DOM & Styling**: Write HTML elements and scoped CSS directly in components.
 - **View Control Flow**: Declarative `<if>`, `<else>`, `<for>` tags for conditional rendering and iteration.
 - **Component Lifecycle**: Built-in `init {}`, `mount {}`, and `tick {}` blocks for setup and animations.
-- **Type-Safe Platform APIs**: Full type safety for Canvas, Storage, Audio, Fetch, and other browser APIs.
+- **Type-Safe Platform APIs**: Full type safety for Canvas, Storage, Audio, Sound, Fetch, and other browser APIs.
 - **Editor Extensions**: Syntax highlighting and completions available for [VS Code, Sublime Text, and Zed](docs/tooling.md).
 
 ## Example
@@ -178,7 +178,7 @@ Open `http://localhost:8000` in your browser.
 - [Components](docs/components.md): State, lifecycle, props, references
 - [View Syntax](docs/view-syntax.md): JSX-like templates, `<if>`, `<for>`, events
 - [Styling](docs/styling.md): Scoped and global CSS
-- [Platform APIs](docs/api-reference.md): Canvas, Storage, Audio, Fetch, and more
+- [Platform APIs](docs/api-reference.md): Canvas, Storage, Audio, Sound, Fetch, and more
 - [Package Manager](docs/package-manager.md): Registry packages, lockfile workflow, add/install/update/remove
 - [Versioning](docs/versioning.md): Pond & Drop compatibility model and release philosophy
 - [Editor Support](docs/tooling.md): VS Code, Sublime Text, and Zed extensions

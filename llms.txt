@@ -19,7 +19,7 @@ section, search packages and run tests against the installed compiler.
 - [Components](docs/components.md): state, lifecycle, params, references, routing
 - [View Syntax](docs/view-syntax.md): JSX-like templates, `<if>`/`<for>`, events, element refs
 - [Styling](docs/styling.md): scoped and global CSS
-- [Platform APIs](docs/api-reference.md): Canvas, Storage, Audio, Fetch, WebSocket, JSON, Input
+- [Platform APIs](docs/api-reference.md): Canvas, Storage, Audio, Sound, Fetch, WebSocket, JSON, Input
 - [Package Manager](docs/package-manager.md): registry packages, lockfile workflow
 - [Versioning](docs/versioning.md): Pond & Drop compatibility model
 - [Editor & AI Tooling](docs/tooling.md): VS Code, Sublime, Zed, and AI assistant support
