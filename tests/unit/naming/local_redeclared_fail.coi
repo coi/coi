@@ -1,0 +1,10 @@
+// Test: two locals with one name in the same block
+def area(float w) : float {
+    float a = w * 2.0;
+    float a = w * 3.0;
+    return a;
+}
+
+component App { view { <p>{area(2.0)}</p> } }
+
+app { root = App; }

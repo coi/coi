@@ -3101,6 +3101,54 @@ static std::string root_identifier(Expression *expr)
     return "";
 }
 
+// two locals with one name in the same block, or a local named like a parameter: the C++ won't
+// build, so it's an error here. each block, branch and loop body starts a fresh set of names
+static void check_duplicate_locals(ASTNode *node, std::set<std::string> &block, const std::string &where)
+{
+    if (!node)
+        return;
+    if (auto *decl = dynamic_cast<VarDeclaration *>(node))
+    {
+        check_duplicate_locals(decl->initializer.get(), block, where);
+        if (!block.insert(decl->name).second)
+        {
+            ErrorHandler::type_error("'" + decl->name + "' is already declared in this block of " + where +
+                                         "; give the new one another name",
+                                     decl->line);
+            exit(1);
+        }
+        return;
+    }
+    if (dynamic_cast<BlockStatement *>(node) || dynamic_cast<BlockExpr *>(node))
+    {
+        std::set<std::string> inner;
+        for (auto *child : node->get_child_nodes())
+            check_duplicate_locals(child, inner, where);
+        return;
+    }
+    bool is_stmt = dynamic_cast<Statement *>(node) != nullptr;
+    for (auto *child : node->get_child_nodes())
+    {
+        if (is_stmt && dynamic_cast<Statement *>(child))
+        {
+            std::set<std::string> inner;
+            check_duplicate_locals(child, inner, where);
+        }
+        else
+            check_duplicate_locals(child, block, where);
+    }
+}
+
+static void check_duplicate_locals(const FunctionDef &fn)
+{
+    std::set<std::string> top;
+    for (const auto &param : fn.params)
+        top.insert(param.name);
+    std::string where = fn.test_name.empty() ? "'" + fn.name + "'" : fn.display_name();
+    for (const auto &stmt : fn.body)
+        check_duplicate_locals(stmt.get(), top, where);
+}
+
 // only params and locals are visible
 static void check_free_function_names(const FunctionDef &fn, const std::set<std::string> &component_names)
 {
@@ -3518,6 +3566,7 @@ void validate_types(const std::vector<Component> &components,
             for (const auto &p : method.params)
                 check_known_type(p.type, method.type_params, method.line);
             check_known_type(method.return_type, method.type_params, method.line);
+            check_duplicate_locals(method);
         }
 
         std::map<std::string, std::string> scope;
@@ -3810,6 +3859,7 @@ void validate_types(const std::vector<Component> &components,
 
         for (const auto &stmt : fn->body)
             validate_variant_binding_types(stmt.get());
+        check_duplicate_locals(*fn);
         check_free_function_names(*fn, component_names);
 
         std::map<std::string, std::string> fn_scope;

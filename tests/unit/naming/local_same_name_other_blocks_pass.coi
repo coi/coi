@@ -1,0 +1,19 @@
+// Test: one name may be declared again in another block, a branch or a later loop
+def pick(bool a) : int {
+    mut int total = 0;
+    if (a) {
+        int v = 1;
+        total += v;
+    } else {
+        int v = 3;
+        total += v;
+    }
+    for i in 0:2 { int w = i; total += w; }
+    for i in 0:2 { int w = i * 2; total += w; }
+    int v = 2;
+    return total + v;
+}
+
+component App { view { <p>{pick(true)}</p> } }
+
+app { root = App; }

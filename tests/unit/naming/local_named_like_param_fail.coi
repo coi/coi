@@ -1,0 +1,10 @@
+// Test: a local can't take a parameter's name
+component App {
+    def twice(int n) : int {
+        int n = 2;
+        return n;
+    }
+    view { <p>{twice(1)}</p> }
+}
+
+app { root = App; }
