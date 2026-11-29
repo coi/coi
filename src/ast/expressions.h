@@ -70,6 +70,7 @@ struct TypeLiteral : Expression {
 
 // a side of == or != as C++, an array literal with its vector type
 std::string comparison_side(Expression *e);
+std::string binary_webcc(const std::string &a, const std::string &op, const std::string &b);
 
 struct BinaryOp : Expression {
     std::unique_ptr<Expression> left;

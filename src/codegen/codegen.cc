@@ -465,6 +465,11 @@ template<typename V, typename F> inline void coi_sort_by(V& v, F key, bool desc)
     out << "using webcc::min; using webcc::max; using webcc::clamp; using webcc::lerp; using webcc::hypot;\n";
     out << "using webcc::sin; using webcc::cos; using webcc::tan; using webcc::asin; using webcc::acos; using webcc::atan; using webcc::atan2;\n";
     out << "using webcc::exp; using webcc::log; using webcc::log2; using webcc::log10; using webcc::pow;\n";
+    // a % b: whole numbers as C++ has it, floats as JavaScript does (the sign of a, never past b)
+    out << "template<typename A, typename B> constexpr auto rem(A a, B b) {\n";
+    out << "    if constexpr (A(1) / A(2) == A(0) && B(1) / B(2) == B(0)) return a % b;\n";
+    out << "    else return double(a) - double(b) * webcc::trunc(double(a) / double(b));\n";
+    out << "}\n";
     out << "}\n";
     // Html.escape / Html.toText
     out << "namespace html {\n";

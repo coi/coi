@@ -263,7 +263,7 @@ std::string IndexAssignment::to_webcc()
             }
             else
             {
-                result = arr + "[" + idx + "] = " + arr + "[" + idx + "] " + compound_op + " " + val + ";\n";
+                result = arr + "[" + idx + "] = " + binary_webcc(arr + "[" + idx + "]", compound_op, val) + ";\n";
             }
             // Move the DOM node to correct position
             // Get the element that should be after this one (or null if at end)
@@ -280,7 +280,7 @@ std::string IndexAssignment::to_webcc()
     std::string idx = index->to_webcc();
     std::string result = compound_op.empty() ? arr + "[" + idx + "] = " + val + ";"
                        : compound_op == "+" ? arr + "[" + idx + "] += " + val + ";"
-                                            : arr + "[" + idx + "] = " + arr + "[" + idx + "] " + compound_op + " " + val + ";";
+                                            : arr + "[" + idx + "] = " + binary_webcc(arr + "[" + idx + "]", compound_op, val) + ";";
     // pages[i] = info: the <for> over pages shows the new item
     if (auto id = dynamic_cast<Identifier *>(array.get()))
     {
@@ -322,7 +322,7 @@ std::string MemberAssignment::to_webcc()
     }
     else
     {
-        result = obj + "." + cpp_name(member) + " = " + obj + "." + cpp_name(member) + " " + compound_op + " " + val + ";";
+        result = obj + "." + cpp_name(member) + " = " + binary_webcc(obj + "." + cpp_name(member), compound_op, val) + ";";
     }
 
     // Fast path: if assigning to a keyed HTML loop item member (e.g., task.status = ...),

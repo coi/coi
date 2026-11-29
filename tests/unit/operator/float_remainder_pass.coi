@@ -1,0 +1,8 @@
+// Test: % on floats builds (it used to reach C++ as double % double)
+component App {
+    mut float t = 7.5;
+    def flip() : void { t = Math.floor(t * 6.0) % 2.0 == 0.0 ? 1.0 : t % 2.5; }
+    view { <p onclick={flip}>{t}</p> }
+}
+
+app { root = App; }

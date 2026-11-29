@@ -320,7 +320,14 @@ std::string BinaryOp::to_webcc() {
     // Wrap in parentheses to preserve operator precedence
     if (op == "==" || op == "!=")
         return "(" + comparison_side(left.get()) + " " + op + " " + comparison_side(right.get()) + ")";
-    return "(" + left->to_webcc() + " " + op + " " + right->to_webcc() + ")";
+    return binary_webcc(left->to_webcc(), op, right->to_webcc());
+}
+
+// a op b in C++; % goes through coi::math::rem, which takes floats too (C++'s % doesn't)
+std::string binary_webcc(const std::string &a, const std::string &op, const std::string &b) {
+    if (op == "%")
+        return "coi::math::rem(" + a + ", " + b + ")";
+    return "(" + a + " " + op + " " + b + ")";
 }
 
 // a side of == or !=: an array literal is a brace list in C++, which can't be compared until it

@@ -1,0 +1,17 @@
+pod Box { float w; }
+
+test "% takes floats, keeping the left side's sign; whole numbers stay whole" {
+    expect(7.5 % 2.0 == 1.5);
+    expect(-7.5 % 2.0 == -1.5);
+    expect(7 % 3 == 1);
+    expect(-7 % 3 == -1);
+    mut float x = 5.5;
+    x %= 2.0;
+    expect(x == 1.5);
+    mut float[] a = [5.5];
+    a[0] %= 2.0;
+    expect(a[0] == 1.5);
+    mut Box b = Box{w = 9.25};
+    b.w %= 4.0;
+    expect(b.w == 1.25);
+}
