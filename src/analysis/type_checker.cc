@@ -2517,7 +2517,9 @@ static void check_function_body(const FunctionDef &method, const Component *comp
             check_known_type(decl->type, method.type_params, decl->line);
             std::string type = normalize_type(decl->type);
             type_brace_literal(decl->initializer.get(), decl->type, decl->line);
-            
+            if (!decl->initializer)
+                moved_vars.erase(decl->name);
+
             if (decl->initializer)
             {
                 if (is_function_value_type(type))
@@ -2541,6 +2543,8 @@ static void check_function_body(const FunctionDef &method, const Component *comp
 
                 // Check initializer for use of moved variables
                 check_moved_use(decl->initializer.get(), decl->line);
+                // a new variable, even one named like a moved one (say in an earlier loop), starts fresh
+                moved_vars.erase(decl->name);
                 
                 // If this is a move (:=), mark the source variable as moved
                 if (decl->is_move)

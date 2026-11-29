@@ -1,0 +1,18 @@
+// Test: a value moved in one loop doesn't make a new variable of the same name in a later loop moved
+component App {
+    mut Audio[] a1;
+    mut Audio[] a2;
+    init {
+        for i in 0:2 {
+            mut Audio a = Audio.load("x.wav");
+            a1.push(:a);
+        }
+        for i in 0:2 {
+            mut Audio a = Audio.load("y.wav");
+            a2.push(:a);
+        }
+    }
+    view { <p>{a1.size() + a2.size()}</p> }
+}
+
+app { root = App; }
