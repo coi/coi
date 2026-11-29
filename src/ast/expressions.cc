@@ -836,6 +836,12 @@ std::string FunctionCall::to_webcc() {
                                   : (rt == "string" || rt.back() == ']' || meta_type || DefSchema::instance().is_handle(rt) || DefSchema::instance().lookup_type(rt));
         call_name = resolved_receiver + "." + (builtin_method ? method : cpp_name(method));
     }
+    else if (name.find("::") == std::string::npos && ComponentTypeContext::instance().has_method(name) &&
+             ComponentTypeContext::instance().method_symbol_types.count(name))
+    {
+        // a local or param of the same name hides the method in C++
+        call_name = "this->" + call_name;
+    }
     if (free_fn.empty() &&
         name.find('.') == std::string::npos &&
         name.find("::") == std::string::npos &&

@@ -1,0 +1,28 @@
+// a local or param named like a method of its component still calls the method
+module LocalNamedLikeMethod;
+
+component Probe {
+    mut string seen = "";
+    def near(int a, int b) : bool { return a - b < 3 && b - a < 3; }
+    def check() : void {
+        bool near = near(4, 5);
+        seen = near ? "near" : "far";
+    }
+    def again(bool near) : void { seen = near && near(1, 9) ? "both" : "one"; }
+    def other() : void { again(true); }
+    view {
+        <div>
+            <button class="check" onclick={check}>check</button>
+            <button class="again" onclick={other}>again</button>
+            <b class="seen">{seen}</b>
+        </div>
+    }
+}
+
+test "the method is called" {
+    Mounted m = mount(Probe());
+    m.click(".check");
+    expect(m.text(".seen") == "near");
+    m.click(".again");
+    expect(m.text(".seen") == "one");
+}
