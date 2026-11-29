@@ -82,3 +82,4 @@ base_fragment_link|tests/integration/web/scenes/base_fragment_link.coi|web
 prop_same_value|tests/integration/web/scenes/prop_same_value.coi|web
 hidden_member_gone|tests/integration/web/scenes/hidden_member_gone.coi|web
 random_fresh_load|tests/integration/web/scenes/random_fresh_load.coi|web
+hidden_child_tick|tests/integration/web/scenes/hidden_child_tick.coi|web

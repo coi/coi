@@ -1,0 +1,25 @@
+// a child in an <if> ticks only while its branch is shown, nested ifs and else branches too
+component Spinner(string name) {
+    tick(float dt) { System.log("tick " + name); }
+    view { <i class={name}>{name}</i> }
+}
+
+component Scene {
+    mut bool open = false;
+    mut bool inner = true;
+    def toggle() : void { open = !open; }
+    def flip() : void { inner = !inner; }
+    view {
+        <div>
+            <button class="toggle" onclick={toggle}>toggle</button>
+            <button class="flip" onclick={flip}>flip</button>
+            <if open>
+                <if inner><Spinner name="nested" /></if>
+            <else>
+                <Spinner name="closed" />
+            </else>
+            </if>
+        </div>
+    }
+}
+app { root = Scene; }

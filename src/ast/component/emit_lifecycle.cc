@@ -1,3 +1,4 @@
+#include <algorithm>
 #include "../../codegen/codegen_utils.h"
 #include "defs/def_parser.h"
 #include "component.h"
@@ -532,7 +533,21 @@ void emit_component_lifecycle_methods(std::stringstream &ss,
             {
                 for (int i = 0; i < count; ++i)
                 {
-                    ss << "        " << comp_name << "_" << i << ".tick(dt);\n";
+                    // a child in an <if> ticks only while its branch is shown
+                    std::string guard;
+                    std::pair<std::string, int> inst{comp_name, i};
+                    for (const auto &region : if_regions)
+                    {
+                        bool in_then = std::find(region.then_components.begin(), region.then_components.end(), inst) != region.then_components.end();
+                        bool in_else = std::find(region.else_components.begin(), region.else_components.end(), inst) != region.else_components.end();
+                        if (!in_then && !in_else)
+                            continue;
+                        guard += (guard.empty() ? "" : " && ") + std::string(in_then ? "" : "!") + "_if_" + std::to_string(region.if_id) + "_state";
+                    }
+                    ss << "        ";
+                    if (!guard.empty())
+                        ss << "if (" << guard << ") ";
+                    ss << comp_name << "_" << i << ".tick(dt);\n";
                 }
             }
         }
