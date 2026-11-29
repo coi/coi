@@ -1,0 +1,25 @@
+// Test: a mut local array, a mut param and a mut member can be pushed onto
+def grow(mut int[]& xs) : void { xs.push(1); }
+
+component ArrayPushPass {
+    mut int[] kept = [];
+    mut int n = 0;
+
+    def go() : void {
+        mut float[] xs = [];
+        xs.push(1.0);
+        grow(&kept);
+        kept.push(2);
+        mut string s = "a";
+        s.append("b");
+        n = xs.size() + kept.size() + s.length();
+    }
+
+    view {
+        <button onclick={go}>{n}</button>
+    }
+}
+
+app {
+    root = ArrayPushPass;
+}

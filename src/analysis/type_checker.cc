@@ -2974,7 +2974,20 @@ static void check_function_body(const FunctionDef &method, const Component *comp
                     if (current_scope.count(obj_name))
                     {
                         std::string obj_type = current_scope.at(obj_name);
-                        
+
+                        // an array, map or string changed in place needs mut too
+                        static const std::set<std::string> changes_it = {
+                            "push", "pop", "remove", "clear", "sort", "reserve", "append", "erase", "fill"};
+                        bool container = obj_type.ends_with("]") || obj_type == "string";
+                        if (container && changes_it.count(method_name) && !mutable_vars.count(obj_name))
+                        {
+                            ErrorHandler::type_error(
+                                "Cannot modify immutable variable '" + obj_name + "' with " + method_name +
+                                "(). Declare it as 'mut' to modify it",
+                                expr_stmt->line);
+                            exit(1);
+                        }
+
                         // Check if it's a component type and the variable is not mutable
                         if (component_map.count(obj_type) && !mutable_vars.count(obj_name))
                         {

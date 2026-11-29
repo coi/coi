@@ -1,0 +1,18 @@
+// Test: pushing onto a local array that isn't mut should fail
+component ArrayPushFail {
+    mut int n = 0;
+
+    def go() : void {
+        float[] xs = [];
+        xs.push(1.0);
+        n = xs.size();
+    }
+
+    view {
+        <button onclick={go}>{n}</button>
+    }
+}
+
+app {
+    root = ArrayPushFail;
+}
