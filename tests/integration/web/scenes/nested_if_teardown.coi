@@ -1,0 +1,30 @@
+// hiding a branch with <if>s nested in it, some shown and some not, removes each element once
+component Scene {
+    mut bool game = false;
+    mut int room = 0;
+    mut bool empty = false;
+    mut bool alert = true;
+    def toggle() : void { game = !game; }
+    def next() : void { room = (room + 1) % 2; }
+    view {
+        <div>
+            <button class="toggle" onclick={toggle}>toggle</button>
+            <button class="next" onclick={next}>next</button>
+            <if game>
+                <p class="game">game</p>
+            <else>
+                <div class="home">
+                    <if room == 0>
+                        <span class="kitchen">kitchen</span>
+                        <if empty><b class="buy">buy</b></if>
+                    </if>
+                    <if room == 1>
+                        <span class="bath">bath<if alert><i class="dot">!</i></if></span>
+                    </if>
+                </div>
+            </else>
+            </if>
+        </div>
+    }
+}
+app { root = Scene; }

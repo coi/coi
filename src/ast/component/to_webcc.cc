@@ -1694,45 +1694,30 @@ std::string Component::to_webcc(CompilerSession &session)
             }
         };
 
-        // Build sets of element IDs owned by nested ifs (to exclude from unconditional removal)
-        std::set<int> else_nested_if_els;
-        for (int nested_if_id : region.else_if_ids)
-        {
-            for (const auto &nested_region : if_regions)
+        // every element of a branch goes once, if the nested <if>s around it (any depth) show it
+        auto emit_branch_teardown = [&](const std::vector<int> &element_ids, const std::vector<int> &if_ids) {
+            for (int el_id : element_ids)
             {
-                if (nested_region.if_id == nested_if_id)
-                {
-                    else_nested_if_els.insert(nested_region.then_element_ids.begin(), nested_region.then_element_ids.end());
-                    else_nested_if_els.insert(nested_region.else_element_ids.begin(), nested_region.else_element_ids.end());
-                }
+                std::string cond;
+                for (int iid : if_ids)
+                    for (const auto &nr : if_regions)
+                    {
+                        if (nr.if_id != iid) continue;
+                        bool in_then = std::find(nr.then_element_ids.begin(), nr.then_element_ids.end(), el_id) != nr.then_element_ids.end();
+                        bool in_else = std::find(nr.else_element_ids.begin(), nr.else_element_ids.end(), el_id) != nr.else_element_ids.end();
+                        if (in_then || in_else)
+                            cond += (cond.empty() ? "" : " && ") + std::string(in_then ? "" : "!") + "_if_" + std::to_string(iid) + "_state";
+                    }
+                emit_remove_handlers_for_element(el_id, cond);
+                ss << "            ";
+                if (!cond.empty())
+                    ss << "if (" << cond << ") ";
+                ss << "webcc::dom::remove_element(_el[" << el_id << "]);\n";
             }
-        }
-        std::set<int> then_nested_if_els;
-        for (int nested_if_id : region.then_if_ids)
-        {
-            for (const auto &nested_region : if_regions)
-            {
-                if (nested_region.if_id == nested_if_id)
-                {
-                    then_nested_if_els.insert(nested_region.then_element_ids.begin(), nested_region.then_element_ids.end());
-                    then_nested_if_els.insert(nested_region.else_element_ids.begin(), nested_region.else_element_ids.end());
-                }
-            }
-        }
+        };
 
         ss << "        if (new_state) {\n";
-        for (int el_id : region.else_element_ids)
-        {
-            if (else_nested_if_els.count(el_id))
-                continue; // Handled by nested-if conditional removal below
-            emit_remove_handlers_for_element(el_id, "");
-        }
-        for (int el_id : region.else_element_ids)
-        {
-            if (else_nested_if_els.count(el_id))
-                continue; // Handled by nested-if conditional removal below
-            ss << "            webcc::dom::remove_element(_el[" << el_id << "]);\n";
-        }
+        emit_branch_teardown(region.else_element_ids, region.else_if_ids);
         for (const auto &[comp_name, inst_id] : region.else_components)
         {
             ss << "            " << comp_name << "_" << inst_id << "._destroy();\n";
@@ -1745,43 +1730,14 @@ std::string Component::to_webcc(CompilerSession &session)
         for (int loop_id : region.else_loop_ids)
             emit_loop_unmount(loop_id);
         for (int nested_if_id : region.else_if_ids)
-        {
-            for (const auto &nested_region : if_regions)
-            {
-                if (nested_region.if_id == nested_if_id)
-                {
-                    for (int el_id : nested_region.then_element_ids)
-                    {
-                        emit_remove_handlers_for_element(el_id, "_if_" + std::to_string(nested_if_id) + "_state");
-                        ss << "            if (_if_" << nested_if_id << "_state) webcc::dom::remove_element(_el[" << el_id << "]);\n";
-                    }
-                    for (int el_id : nested_region.else_element_ids)
-                    {
-                        emit_remove_handlers_for_element(el_id, "!_if_" + std::to_string(nested_if_id) + "_state");
-                        ss << "            if (!_if_" << nested_if_id << "_state) webcc::dom::remove_element(_el[" << el_id << "]);\n";
-                    }
-                    emit_if_unmount(nested_if_id);
-                }
-            }
-        }
+            emit_if_unmount(nested_if_id);
         // a child coming back gets a fresh instance, not the state it had last time
         for (const auto &[comp_name, inst_id] : region.then_components)
             ss << "            " << comp_name << "_" << inst_id << ".~" << comp_name << "(); new (&" << comp_name << "_" << inst_id << ") " << comp_name << "();\n";
         ss << region.then_creation_code;
 
         ss << "        } else {\n";
-        for (int el_id : region.then_element_ids)
-        {
-            if (then_nested_if_els.count(el_id))
-                continue; // Handled by nested-if conditional removal below
-            emit_remove_handlers_for_element(el_id, "");
-        }
-        for (int el_id : region.then_element_ids)
-        {
-            if (then_nested_if_els.count(el_id))
-                continue; // Handled by nested-if conditional removal below
-            ss << "            webcc::dom::remove_element(_el[" << el_id << "]);\n";
-        }
+        emit_branch_teardown(region.then_element_ids, region.then_if_ids);
         for (const auto &[comp_name, inst_id] : region.then_components)
         {
             ss << "            " << comp_name << "_" << inst_id << "._destroy();\n";
@@ -1794,25 +1750,7 @@ std::string Component::to_webcc(CompilerSession &session)
         for (int loop_id : region.then_loop_ids)
             emit_loop_unmount(loop_id);
         for (int nested_if_id : region.then_if_ids)
-        {
-            for (const auto &nested_region : if_regions)
-            {
-                if (nested_region.if_id == nested_if_id)
-                {
-                    for (int el_id : nested_region.then_element_ids)
-                    {
-                        emit_remove_handlers_for_element(el_id, "_if_" + std::to_string(nested_if_id) + "_state");
-                        ss << "            if (_if_" << nested_if_id << "_state) webcc::dom::remove_element(_el[" << el_id << "]);\n";
-                    }
-                    for (int el_id : nested_region.else_element_ids)
-                    {
-                        emit_remove_handlers_for_element(el_id, "!_if_" + std::to_string(nested_if_id) + "_state");
-                        ss << "            if (!_if_" << nested_if_id << "_state) webcc::dom::remove_element(_el[" << el_id << "]);\n";
-                    }
-                    emit_if_unmount(nested_if_id);
-                }
-            }
-        }
+            emit_if_unmount(nested_if_id);
         if (!region.else_creation_code.empty())
         {
             for (const auto &[comp_name, inst_id] : region.else_components)
