@@ -1,0 +1,35 @@
+// a member with no view of its own starts with its owner: its init and mount run, before the
+// owner's init, which can already use it
+module ViewlessMemberInit;
+
+component Bank {
+    pub mut int coins = 0;
+    pub mut bool ready = false;
+    init { coins = 50; }
+    mount { ready = true; }
+    pub def spend(int n) : void { coins -= n; }
+}
+
+component Shop {
+    mut Bank bank;
+    mut int seen = 0;
+    init { seen = bank.coins; }
+    def buy() : void { bank.spend(10); }
+    view {
+        <div>
+            <b class="coins">{bank.coins}</b>
+            <i class="seen">{seen}</i>
+            <s class="ready">{bank.ready ? "ready" : "not yet"}</s>
+            <button class="buy" onclick={buy}>buy</button>
+        </div>
+    }
+}
+
+test "the member started with its owner" {
+    Mounted m = mount(Shop());
+    expect(m.text(".seen") == "50");
+    expect(m.text(".coins") == "50");
+    expect(m.text(".ready") == "ready");
+    m.click(".buy");
+    expect(m.text(".coins") == "40");
+}

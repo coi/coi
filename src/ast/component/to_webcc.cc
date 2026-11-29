@@ -2114,6 +2114,15 @@ std::string Component::to_webcc(CompilerSession &session)
         if (m.name == "mount")
             has_mount = true;
     }
+    // a member with no view of its own starts with its owner: init and mount, no DOM
+    for (const auto &var : state)
+    {
+        if (var->is_reference || var->type.ends_with("]"))
+            continue;
+        auto it = session.component_info.find(resolve_component_type(var->type));
+        if (it != session.component_info.end() && !it->second.has_view)
+            ss << "        if (!" << cpp_name(var->name) << "._coi_alive) " << cpp_name(var->name) << "._view(parent);\n";
+    }
     if (has_init)
         ss << "        _user_init();\n";
     if (!render_roots.empty())

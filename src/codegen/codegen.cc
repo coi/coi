@@ -878,6 +878,7 @@ template<typename V, typename F> inline void coi_sort_by(V& v, F key, bool desc)
         for (const auto &var : comp->state)
             if (var->is_public && var->is_mutable)
                 info.pub_mut_members.insert(var->name);
+        info.has_view = !comp->render_roots.empty();
         session.component_info[qualified_name(comp->module_name, comp->name)] = info;
     }
 
