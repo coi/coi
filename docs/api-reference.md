@@ -111,6 +111,8 @@ mut Audio[] backup := sounds;  // sounds is now invalid
 | `setLineJoin(join)` | Set line join ("miter", "round", "bevel") |
 | `setGlobalAlpha(alpha)` | Set global transparency (0.0-1.0) |
 | `setShadow(blur, offX, offY, color)` | Set shadow effect |
+| `setFillRadialGradient(x0, y0, r0, x1, y1, r1, stops)` | Fill with a radial gradient; `stops` like `"0 #fff;1 transparent"` |
+| `setFillLinearGradient(x0, y0, x1, y1, stops)` | Fill with a linear gradient, same `stops` |
 
 #### Text
 | Method | Description |
