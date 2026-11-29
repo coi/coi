@@ -106,6 +106,8 @@ static std::set<std::string> component_dependencies(const Component &comp, const
             std::string name = base_type.substr(dcolon + 2);
             base_type = module + "_" + name;
         }
+        if (!comp_map.count(base_type))
+            base_type = qualified_name(comp.module_name, base_type);
         if (comp_map.count(base_type))
         {
             deps.insert(base_type);
@@ -123,6 +125,8 @@ static std::set<std::string> component_dependencies(const Component &comp, const
             std::string name = base_type.substr(dcolon + 2);
             base_type = module + "_" + name;
         }
+        if (!comp_map.count(base_type))
+            base_type = qualified_name(comp.module_name, base_type);
         if (comp_map.count(base_type))
         {
             deps.insert(base_type);

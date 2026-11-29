@@ -1,0 +1,18 @@
+// in a module, a component that is only a member's type is still built
+module ModuleMemberTypes;
+
+component Tally {
+    pub mut int n = 0;
+    pub def add() : void { n += 1; }
+}
+
+component Store {
+    mut Tally tally;
+    view { <div><b class="n">{tally.n}</b><button class="add" onclick={tally.add}>add</button></div> }
+}
+
+test "a member's component type is built" {
+    Mounted m = mount(Store());
+    m.click(".add");
+    expect(m.text(".n") == "1");
+}
