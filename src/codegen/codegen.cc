@@ -1184,11 +1184,13 @@ template<typename V, typename F> inline void coi_sort_by(V& v, F key, bool desc)
 
     emit_dispatch_events(out, features, lang_start);
 
+    // with a frame loop, an update an input asks for (a tap, a key) only handles the input; tick and
+    // whatever it draws run once a frame, so a tap doesn't draw the frame twice
+    bool frame_loop = session.components_with_tick.count(root_qualified) > 0 && !final_app_config.tick_on_demand;
     out << "void update_wrapper(double time) {\n";
     out << "    static double last_time = 0;\n";
-    out << "    double dt = (time - last_time) / 1000.0;\n";
-    out << "    last_time = time;\n";
-    out << "    if (dt > 0.1) dt = 0.1; // Cap dt to avoid huge jumps\n";
+    if (frame_loop)
+        out << "    bool frame = webcc::system::is_frame();\n";
     // every queued event, 64 at a time: one left behind would wait for the next input on an
     // app that draws on demand (and the poll that finds a 65th must not throw it away)
     out << "    static webcc::Event events[64];\n";
@@ -1204,7 +1206,12 @@ template<typename V, typename F> inline void coi_sort_by(V& v, F key, bool desc)
     // Only call tick if the root component has a tick method
     if (session.components_with_tick.count(root_qualified))
     {
-        out << "    if (app) app->tick(dt);\n";
+        out << (frame_loop ? "    if (frame) {\n" : "    {\n");
+        out << "        double dt = (time - last_time) / 1000.0;\n";
+        out << "        last_time = time;\n";
+        out << "        if (dt > 0.1) dt = 0.1; // Cap dt to avoid huge jumps\n";
+        out << "        if (app) app->tick(dt);\n";
+        out << "    }\n";
     }
     if (features.router)
     {
