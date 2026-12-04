@@ -561,7 +561,7 @@ std::string FunctionCall::to_webcc() {
         // Check for static type call (e.g., System.random, Input.isKeyDown)
         if (std::isupper(type_or_obj[0])) {
             // an overload by argument count (Lang.t(key), Lang.t(key, n)) first, then the name alone
-            const MethodDef* by_count = DefSchema::instance().lookup_method(type_or_obj, method, args.size());
+            const MethodDef* by_count = def_overload ? def_overload : DefSchema::instance().lookup_method(type_or_obj, method, args.size());
             if (auto* method_def = by_count ? by_count : DefSchema::instance().lookup_method(type_or_obj, method)) {
                 // For intrinsics, allow fewer args (they handle optional params internally)
                 // For others, require exact match

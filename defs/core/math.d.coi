@@ -91,6 +91,31 @@ type Math {
     @inline("coi::math::clamp(${0}, ${1}, ${2})")
     shared def clamp(float value, float min, float max) : float
 
+    // whole numbers stay whole: Math.min(a, b) on two ints is an int
+    @inline("coi::math::whole_abs<int32_t>(${0})")
+    shared def abs(int x) : int
+
+    @inline("coi::math::whole_abs<int64_t>(${0})")
+    shared def abs(int64 x) : int64
+
+    @inline("coi::math::whole_min<int32_t>(${0}, ${1})")
+    shared def min(int a, int b) : int
+
+    @inline("coi::math::whole_min<int64_t>(${0}, ${1})")
+    shared def min(int64 a, int64 b) : int64
+
+    @inline("coi::math::whole_max<int32_t>(${0}, ${1})")
+    shared def max(int a, int b) : int
+
+    @inline("coi::math::whole_max<int64_t>(${0}, ${1})")
+    shared def max(int64 a, int64 b) : int64
+
+    @inline("coi::math::whole_clamp<int32_t>(${0}, ${1}, ${2})")
+    shared def clamp(int value, int min, int max) : int
+
+    @inline("coi::math::whole_clamp<int64_t>(${0}, ${1}, ${2})")
+    shared def clamp(int64 value, int64 min, int64 max) : int64
+
     @inline("coi::math::lerp(${0}, ${1}, ${2})")
     shared def lerp(float a, float b, float t) : float
 

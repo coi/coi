@@ -465,6 +465,11 @@ template<typename V, typename F> inline void coi_sort_by(V& v, F key, bool desc)
     out << "using webcc::min; using webcc::max; using webcc::clamp; using webcc::lerp; using webcc::hypot;\n";
     out << "using webcc::sin; using webcc::cos; using webcc::tan; using webcc::asin; using webcc::acos; using webcc::atan; using webcc::atan2;\n";
     out << "using webcc::exp; using webcc::log; using webcc::log2; using webcc::log10; using webcc::pow;\n";
+    // Math.abs/min/max/clamp on whole numbers, in the type the checker picked
+    out << "template<typename T> constexpr T whole_abs(T x) { return x < 0 ? -x : x; }\n";
+    out << "template<typename T> constexpr T whole_min(T a, T b) { return b < a ? b : a; }\n";
+    out << "template<typename T> constexpr T whole_max(T a, T b) { return a < b ? b : a; }\n";
+    out << "template<typename T> constexpr T whole_clamp(T v, T lo, T hi) { return v < lo ? lo : (hi < v ? hi : v); }\n";
     // a % b: whole numbers as C++ has it, floats as JavaScript does (the sign of a, never past b)
     out << "template<typename A, typename B> constexpr auto rem(A a, B b) {\n";
     out << "    if constexpr (A(1) / A(2) == A(0) && B(1) / B(2) == B(0)) return a % b;\n";

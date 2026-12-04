@@ -466,6 +466,9 @@ float larger = Math.max(10.0, 20.0);    // 20.0
 // Clamp value between min and max
 float clamped = Math.clamp(15.0, 0.0, 10.0);  // 10.0
 
+// on whole numbers they stay whole (abs too)
+int lives = Math.max(hearts - 1, 0);    // an int
+
 // Linear interpolation
 float mid = Math.lerp(0.0, 100.0, 0.5);  // 50.0 (t=0.5 is halfway)
 

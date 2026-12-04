@@ -485,6 +485,7 @@ Math.abs(x)  Math.sqrt(x)  Math.pow(b,e)  Math.exp(x)  Math.log(x)  Math.log2(x)
 Math.sin(x)  Math.cos(x)  Math.tan(x)  Math.asin(x)  Math.acos(x)  Math.atan(x)  Math.atan2(y,x)   // radians
 Math.random()  Math.random(seed)               // [0.0, 1.0)
 Math.min(a,b)  Math.max(a,b)  Math.clamp(v,lo,hi)  Math.lerp(a,b,t)
+// abs/min/max/clamp on ints (or int64) give an int: int i = Math.clamp(n, 0, 9); a float among them makes it a float
 Math.floor(x)  Math.ceil(x)  Math.round(x)  Math.trunc(x)   // round: halves away from zero
 ```
 

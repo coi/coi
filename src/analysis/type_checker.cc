@@ -2156,8 +2156,34 @@ std::string infer_expression_type(Expression *expr, const std::map<std::string, 
                 const MethodDef *md = DefSchema::instance().lookup_method(obj_name, method_name);
                 if (md && md->is_shared)
                 {
+                    std::vector<std::string> arg_types;
                     for (auto &a : func->args)
-                        infer_expression_type(a.value.get(), scope);
+                        arg_types.push_back(normalize_type(infer_expression_type(a.value.get(), scope)));
+                    // overloaded by type (Math.min on ints): the one every argument is exactly, a
+                    // literal counting as any type it fits; else the first, as before
+                    if (const TypeDef *td = DefSchema::instance().lookup_type(obj_name))
+                        for (const auto &m : td->methods)
+                        {
+                            if (m.name != method_name || !m.is_shared || m.params.size() != func->args.size())
+                                continue;
+                            bool exact = true;
+                            for (size_t i = 0; i < m.params.size() && exact; i++)
+                            {
+                                std::string want = normalize_type(m.params[i].type);
+                                Expression *arg = func->args[i].value.get();
+                                if (auto *u = dynamic_cast<UnaryOp *>(arg); u && u->op == "-")
+                                    arg = u->operand.get();
+                                exact = arg_types[i] == want || (dynamic_cast<IntLiteral *>(arg) && want != "float32" &&
+                                                                 want != "float64" && literal_fits(func->args[i].value.get(), want));
+                            }
+                            if (exact)
+                            {
+                                if (&m != DefSchema::instance().lookup_method(obj_name, method_name, func->args.size()))
+                                    func->def_overload = &m;
+                                md = &m;
+                                break;
+                            }
+                        }
                     return md->return_type.empty() ? "void" : normalize_type(md->return_type);
                 }
             }

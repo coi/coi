@@ -441,10 +441,13 @@ Numbers: constants, the usual functions, and random numbers. Everything takes an
 | `Math.random()` | Random float in [0.0, 1.0); other numbers on every load of the page (a `coi test` run repeats) |
 | `Math.random(int seed)` | Seeded random (for reproducibility) |
 
+`Math.abs`, `Math.min`, `Math.max` and `Math.clamp` on whole numbers give a whole number: all `int` gives an `int`, all `int64` an `int64`. A float among the arguments makes the result a float.
+
 ```coi
 float d = Math.hypot(dx, dy);
 float a = 45.0 * Math.DEG2RAD;
 int roll = (Math.random() * 6.0).toInt() + 1;   // 1 to 6
+int lane = Math.clamp(tapX / laneW, 0, 3);     // ints in, an int out
 ```
 
 ## Input

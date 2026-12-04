@@ -1,0 +1,24 @@
+// Math.abs/min/max/clamp keep whole numbers whole; a float anywhere makes it a float
+test "on ints they give an int" {
+    int a = 7;
+    int b = -3;
+    int lo = Math.min(a, b);
+    int hi = Math.max(a, 2);
+    int c = Math.clamp(a, 0, 5);
+    int d = Math.abs(b);
+    expect(lo == -3 && hi == 7 && c == 5 && d == 3);
+    expect(Math.min(4, 9) % 3 == 1);
+    expect(Math.clamp(-8, -2, 2) == -2 && Math.abs(-4) == 4);
+}
+
+test "int64 stays int64" {
+    int64 big = 5000000000;
+    int64 m = Math.max(big, 1);
+    expect(m == big && Math.abs(-big) == big);
+}
+
+test "floats, or ints mixed with floats, are floats" {
+    int a = 3;
+    float f = Math.min(a, 2.5);
+    expect(f == 2.5 && Math.max(1.0, 2.0) == 2.0 && Math.clamp(0.5, 0.0, 0.25) == 0.25);
+}
