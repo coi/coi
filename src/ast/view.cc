@@ -82,6 +82,14 @@ static std::string build_lambda_params_from_types(const std::vector<std::string>
     return params;
 }
 
+// a no-argument callback: a method by name is called; a call with its own arguments
+// (&onRetry={load(page)}) runs as written, with what its arguments read (a loop's variable) copied in
+static std::string no_arg_lambda(const ComponentProp &prop, const std::string &val)
+{
+    bool call = dynamic_cast<FunctionCall *>(prop.value.get()) || dynamic_cast<MethodCall *>(prop.value.get());
+    return call ? "[=, this]() { " + val + "; }" : "[this]() { this->" + val + "(); }";
+}
+
 // Helper to build function call args list for forwarding
 static std::string build_forward_args(size_t count)
 {
@@ -444,7 +452,7 @@ void ComponentInstantiation::generate_code(ViewCodegenContext& ctx)
             else if (ctx.method_names.count(prop.value->raw_name()) || prop.is_callback)
             {
                 // No-param callback or method reference
-                ctx.ss << "        " << instance_name << "." << cpp_name(prop.name) << " = coi::bound(this, [this]() { this->" << val << "(); });\n";
+                ctx.ss << "        " << instance_name << "." << cpp_name(prop.name) << " = coi::bound(this, " << no_arg_lambda(prop, val) << ");\n";
             }
             else if (prop.is_reference)
             {
@@ -499,7 +507,7 @@ void ComponentInstantiation::generate_code(ViewCodegenContext& ctx)
                 if (prop.is_callback && !prop.callback_param_types.empty())
                     update += "            " + field + " = [this](" + build_lambda_params_from_types(prop.callback_param_types) + ") { return this->" + val + "(" + build_forward_args(prop.callback_param_types.size()) + "); };\n";
                 else if (ctx.method_names.count(prop.value->raw_name()) || prop.is_callback)
-                    update += "            " + field + " = [this]() { this->" + val + "(); };\n";
+                    update += "            " + field + " = " + no_arg_lambda(prop, val) + ";\n";
                 else if (prop.is_reference)
                     update += "            if (coi_set_prop(" + field + ", &(" + val + "))) _inst._update_" + prop.name + "();\n";
                 else
@@ -528,7 +536,7 @@ void ComponentInstantiation::generate_code(ViewCodegenContext& ctx)
         else if (ctx.method_names.count(prop.value->raw_name()) || prop.is_callback)
         {
             // No-param callback or method reference
-            ctx.ss << "        " << instance_name << "." << cpp_name(prop.name) << " = [this]() { this->" << val << "(); };\n";
+            ctx.ss << "        " << instance_name << "." << cpp_name(prop.name) << " = " << no_arg_lambda(prop, val) << ";\n";
         }
         else if (prop.is_reference)
         {
@@ -1172,7 +1180,7 @@ static void generate_prop_update_code(std::stringstream &ss, ComponentInstantiat
         else if (method_names.count(prop.value->raw_name()) || prop.is_callback)
         {
             // No-param callback or method reference
-            ss << prefix << "[this]() { this->" << val << "(); };\n";
+            ss << prefix << no_arg_lambda(prop, val) << ";\n";
         }
         else if (prop.is_reference)
         {

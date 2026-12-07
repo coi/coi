@@ -1,0 +1,41 @@
+// a callback with no parameters can be given a call with its own arguments: it runs as written
+// when the child calls back, on its own, in a loop's row and under an <if>
+module CallbackBoundArgs;
+
+component Go(string label, def onGo : void) {
+    view { <button class={label} onclick={onGo}>{label}</button> }
+}
+
+component Panel {
+    mut int total = 0;
+    mut int picked = -1;
+    mut bool more = true;
+    def add(int n) : void { total += n; }
+    def pick(int i) : void { picked = i; }
+    view {
+        <div>
+            <Go label="five" &onGo={add(5)} />
+            <for i in 0:3><Go label="row${i}" &onGo={pick(i * 10)} /></for>
+            <if more><Go label="two" &onGo={add(2)} /></if>
+            <b class="total">{total}</b>
+            <i class="picked">{picked}</i>
+        </div>
+    }
+}
+
+test "a bound call runs with its own arguments" {
+    Mounted m = mount(Panel());
+    m.click(".five");
+    m.click(".five");
+    expect(m.text(".total") == "10");
+    m.click(".two");
+    expect(m.text(".total") == "12");
+}
+
+test "each row's call keeps its own argument" {
+    Mounted m = mount(Panel());
+    m.click(".row2");
+    expect(m.text(".picked") == "20");
+    m.click(".row1");
+    expect(m.text(".picked") == "10");
+}
