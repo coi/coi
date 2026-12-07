@@ -210,11 +210,15 @@ component App {
     view {
         <div>
             <Button label="Click" &onclick={handleClick} />
-            <ListItem id={1} &onRemove={handleRemove(id)} />
+            <ListItem id={1} &onRemove={handleRemove} />
+            <!-- a callback without parameters can be given a call with its own arguments -->
+            <Button label="Remove 3" &onclick={handleRemove(3)} />
         </div>
     }
 }
 ```
+
+A callback the child calls with arguments (`onRemove(int)`) takes a method by name. One without parameters takes a method by name or a call with its own arguments, which runs as written each time the child calls back; in a loop each row keeps its own (`&onclick={handleRemove(i)}`).
 
 ## Component Lifecycle
 
