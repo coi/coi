@@ -39,6 +39,8 @@ void register_free_functions(const std::vector<std::unique_ptr<FunctionDef>>& fu
 struct DataField {
     std::string type;
     std::string name;
+    // float pupil = 1.0: what the field starts as when a literal, {} or JSON leaves it out
+    std::shared_ptr<Expression> value;
 };
 
 // one alternative of a union: the tag values that mean it, and the pod it then is
@@ -47,6 +49,9 @@ struct UnionAlt {
     std::string type;   // as written (Geo::Point), qualified for C++ before codegen
     std::string name;   // the bare pod name, what a match arm says: Point(Point p)
 };
+
+// one field of a pod's C++ struct, its default included
+std::string pod_field_decl(const DataField& field);
 
 struct DataDef : ASTNode {
     std::string name;

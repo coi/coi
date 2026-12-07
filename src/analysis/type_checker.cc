@@ -126,6 +126,34 @@ static void validate_data_fields_no_copy(const std::vector<std::unique_ptr<DataD
     }
 }
 
+// a field's default fits its type: float pupil = 1.0, string name = "x", int[] ids = [1, 2]
+static void check_data_field_defaults(const std::vector<std::unique_ptr<DataDef>> &data_defs)
+{
+    for (const auto &data_def : data_defs)
+    {
+        if (!data_def->type_params.empty())
+            continue;
+        if (!data_def->source_file.empty())
+            ErrorHandler::current_file = data_def->source_file;
+        for (const auto &field : data_def->fields)
+        {
+            if (!field.value)
+                continue;
+            std::string type = normalize_type(field.type);
+            if (auto *lit = dynamic_cast<ArrayLiteral *>(field.value.get()); lit && type.ends_with("[]"))
+                lit->propagate_element_type(type.substr(0, type.size() - 2));
+            aim_repeat(field.value.get(), type);
+            std::string got = infer_expression_type(field.value.get(), {});
+            if (got != "unknown" && !is_compatible_type(got, type) && !literal_fits(field.value.get(), type))
+            {
+                ErrorHandler::type_error("Field '" + field.name + "' of '" + data_def->name + "' is '" + type +
+                    "' but its default is '" + got + "'");
+                exit(1);
+            }
+        }
+    }
+}
+
 // Validate positional arguments against component parameters (used by router and could be used for constructor calls)
 // Returns error message if validation fails, empty string on success
 static std::string validate_component_args(
@@ -3569,6 +3597,7 @@ void validate_types(const std::vector<Component> &components,
     validate_data_fields_no_copy(global_data);
 
     register_types(components, global_enums, global_data);
+    check_data_field_defaults(global_data);
 
     // a union's alternatives are pods (not unions, not primitives), each once, each tag once
     for (const auto &d : global_data)
@@ -3635,6 +3664,8 @@ void validate_types(const std::vector<Component> &components,
 
         // Validate data type fields - they cannot contain no-copy types
         validate_data_fields_no_copy(comp.data);
+        check_data_field_defaults(comp.data);
+        ErrorHandler::current_file = comp.source_file;
 
         // Check component parameter types and their default values
         for (const auto &param : comp.params)

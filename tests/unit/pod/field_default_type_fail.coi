@@ -1,0 +1,9 @@
+// Test: a pod field's default has to fit the field's type
+pod Face { float pupil = "wide"; }
+
+component App {
+    mut Face f;
+    view { <div>{f.pupil}</div> }
+}
+
+app { root = App; }

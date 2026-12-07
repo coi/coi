@@ -219,6 +219,13 @@ static std::string emit_union(const DataDef &u) {
     return ss.str();
 }
 
+// every field starts at its default, else at zero, false or empty ({}), so a pod declared without
+// a value is the same wherever it lives, and a const one can be declared at all
+std::string pod_field_decl(const DataField& field) {
+    std::string decl = "    " + convert_type(field.type) + " " + cpp_name(field.name);
+    return decl + (field.value ? " = " + field.value->to_webcc() + ";\n" : "{};\n");
+}
+
 std::string DataDef::to_webcc() {
     if (is_union)
         return emit_union(*this);
@@ -236,11 +243,8 @@ std::string DataDef::to_webcc() {
     }
     
     ss << "struct " << qualified_name(module_name, name) << " {\n";
-    // every field starts at zero, false or empty ({}), so a pod declared without a value is
-    // blank wherever it lives, and a const one can be declared at all
-    for(const auto& field : fields){
-        ss << "    " << convert_type(field.type) << " " << cpp_name(field.name) << "{};\n";
-    }
+    for(const auto& field : fields)
+        ss << pod_field_decl(field);
     // == compares field by field; only compiled where a program compares two of them
     ss << "    bool operator==(const " << qualified_name(module_name, name) << "&) const = default;\n";
     ss << "};\n";

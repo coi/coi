@@ -982,8 +982,14 @@ template<typename V, typename F> inline void coi_sort_by(V& v, F key, bool desc)
         };
         for (const auto &data_def : all_global_data)
             visit(data_def.get());
+        // a field's default is written in its pod's module: Mood::Happy is that module's Mood
         for (const DataDef *d : ordered_global_data)
+        {
+            ComponentTypeContext::instance().clear();
+            ComponentTypeContext::instance().set_module_scope(d->module_name, session.data_type_names);
             out << const_cast<DataDef *>(d)->to_webcc();
+        }
+        ComponentTypeContext::instance().clear();
     }
     if (!all_global_data.empty())
     {
@@ -1010,10 +1016,8 @@ template<typename V, typename F> inline void coi_sort_by(V& v, F key, bool desc)
         {
             std::string local = qualified_name(comp.module_name, comp.name) + "_" + data_def->name;
             out << "struct " << local << " {\n";
-            for (const auto &field : data_def->fields)   // blank to start with, as a global pod (definitions.cc)
-            {
-                out << "    " << convert_type(field.type) << " " << cpp_name(field.name) << "{};\n";
-            }
+            for (const auto &field : data_def->fields)
+                out << pod_field_decl(field);
             out << "    bool operator==(const " << local << "&) const = default;\n";
             out << "};\n";
         }

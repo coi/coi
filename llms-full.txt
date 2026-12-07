@@ -25,7 +25,7 @@ patterns shown here and verify by compiling with `coi build`.
 2. **Variables are typed and declared as `Type name = value;`.** Mutability is opt-in with
    `mut`. Without `mut` a variable/member is read-only after initialization.
 3. **Every value has a type and a default.** Numbers default to `0`, `string` to `""`,
-   `bool` to `false`, arrays to empty, pods to zero-valued fields, component members are
+   `bool` to `false`, arrays to empty, pods to their fields' defaults (else zero), component members are
    auto-constructed. There is no null.
 4. **Reactivity is automatic through assignment.** To update the UI, assign to a `mut` state
    member (or mutate a pod field / array). The compiler generates surgical DOM updates. You
@@ -293,6 +293,10 @@ pod Rect  { Point topLeft; Point bottomRight; }   // pods can nest pods
 // Generic pods:
 pod Result<T> { bool ok; T value; string error; }
 pod Pair<A, B> { A first; B second; }
+
+// A field can have a default; left out of a literal, {} or the JSON, it starts there:
+pod Face { int mode; float pupil = 1.0; string label = "plain"; }
+Face f = Face{mode = 2};       // pupil 1.0, label "plain"
 
 // Construction: BRACES. Positional or named:
 mut User u = User{"Alice", 25, "a@x.com"};

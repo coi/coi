@@ -612,6 +612,25 @@ pod BadData {
 
 A pod starts with every field at zero, `false` or empty: `mut User user;` is a user with an empty name and age 0, as a local, a component's state or a field of another pod, `mut` or not.
 
+A field can say what it starts as instead:
+
+```tsx
+pod Face {
+    int mode;
+    float pupil = 1.0;
+    string label = "plain";
+    Mood mood = Mood::Happy;
+    int[] dots = [1, 2, 3];
+    Eyes eyes = Eyes{lashes = true};
+}
+
+Face a = Face{mode = 2};   // pupil 1.0, label "plain", the rest as declared
+Face b = Face{};           // every field at its default, mode at 0
+mut Face c;                // the same
+```
+
+A literal that leaves a field out, by name or by stopping early in position (`Face{2}`), gives it its default, and so does `Json.parse` when the JSON has no such key (`meta.has` is still false for it). The default has to fit the field's type.
+
 Use aggregate initialization syntax with curly braces. Both positional and named field syntax are supported:
 
 ```tsx

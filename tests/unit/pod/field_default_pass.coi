@@ -1,0 +1,11 @@
+// Test: pod fields with defaults, at the top level and in a component, in a literal and a list
+pod Point { float x = 1; float y = 2.5; string name = "p"; }
+
+component App {
+    pod Row { int n = 3; Point at = Point{name = "row"}; }
+    mut Point p;
+    mut Row[] rows = [Row{}, Row{n = 4}];
+    view { <div>{p.x} {p.name} {rows[1].n} {rows[0].at.name}</div> }
+}
+
+app { root = App; }

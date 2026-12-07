@@ -1,0 +1,61 @@
+// a pod field can say what it starts as: a literal by name or position, {} and a JSON object
+// without the field all start from it; a field given a value, or a JSON key, wins
+module PodFieldDefaults;
+
+enum Mood { Calm, Happy }
+
+pod Eyes {
+    float size = 1.0;
+    bool lashes;
+}
+
+pod Face {
+    int mode;
+    float pupil = 1.0;
+    string label = "plain";
+    Mood mood = Mood::Happy;
+    int[] dots = [1, 2, 3];
+    Eyes eyes = Eyes{lashes = true};
+    float64 since = 2.5;
+}
+
+component Card {
+    pod Tag { string text = "new"; int n = 7; }
+    mut Tag tag;
+    mut Tag named = Tag{n = 1};
+    view { <p class="t">{tag.text} {tag.n} {named.text} {named.n}</p> }
+}
+
+test "fields left out start from their default" {
+    Face a = Face{mode = 2};
+    expect(a.mode == 2 && a.pupil == 1.0 && a.label == "plain" && a.mood == Mood::Happy);
+    expect(a.dots.size() == 3 && a.dots[2] == 3 && a.eyes.size == 1.0 && a.eyes.lashes && a.since == 2.5);
+    Face b = Face{};
+    expect(b.mode == 0 && b.pupil == 1.0);
+    mut Face c;
+    expect(c.pupil == 1.0 && c.label == "plain");
+}
+
+test "a field given a value keeps it" {
+    Face f = Face{pupil = 0.5, label = "wide", mood = Mood::Calm, dots = []};
+    expect(f.pupil == 0.5 && f.label == "wide" && f.mood == Mood::Calm && f.dots.size() == 0);
+}
+
+test "json without a field leaves its default, a key wins" {
+    match (Json.parse(Face, "{\"mode\":3,\"label\":\"json\"}")) {
+        Success(Face f, FaceMeta m) => {
+            expect(f.mode == 3 && f.label == "json" && f.pupil == 1.0 && f.eyes.size == 1.0);
+            expect(m.has(Face.label) && !m.has(Face.pupil));
+        };
+        Error(string e) => { expect(false); };
+    };
+    match (Json.parse(Face, Json.stringify(Face{pupil = 0.25}))) {
+        Success(Face f, FaceMeta m) => { expect(f.pupil == 0.25 && f.label == "plain"); };
+        Error(string e) => { expect(false); };
+    };
+}
+
+test "a component's own pod has its defaults" {
+    Mounted m = mount(Card());
+    expect(m.text(".t") == "new 7 new 1");
+}

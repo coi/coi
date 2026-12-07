@@ -55,7 +55,7 @@ enum Status { Todo, Done }
 pod Task {
     int id;
     string text;
-    Status status;
+    Status status = Status::Todo;
 }
 
 component App {
@@ -64,11 +64,11 @@ component App {
 
     init {
         tasks.push(Task{nextId++, "Learn Coi", Status::Done});
-        tasks.push(Task{nextId++, "Build something cool", Status::Todo});
+        tasks.push(Task{nextId++, "Build something cool"});
     }
 
     def add(string text) : void {
-        tasks.push(Task{nextId++, text, Status::Todo});
+        tasks.push(Task{nextId++, text});
     }
     
     def toggle(int id) : void {

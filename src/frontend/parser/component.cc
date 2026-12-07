@@ -129,9 +129,15 @@ std::unique_ptr<DataDef> Parser::parse_data()
         if (!is_identifier_token())
             expect(TokenType::IDENTIFIER, "Expected field name");
         advance();
+        std::shared_ptr<Expression> value;
+        if (current().type == TokenType::ASSIGN)
+        {
+            advance();
+            value = parse_expression();
+        }
         expect(TokenType::SEMICOLON, "Expected ';'");
 
-        def->fields.push_back({type, fieldName});
+        def->fields.push_back({type, fieldName, value});
     }
     expect(TokenType::RBRACE, "Expected '}'");
     return def;
