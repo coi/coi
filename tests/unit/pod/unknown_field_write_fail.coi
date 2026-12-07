@@ -1,0 +1,10 @@
+// Test: writing a field a pod doesn't have is a Coi error, not a C++ one
+pod Point { int x; int y; }
+
+component App {
+    mut Point[] ps;
+    def f() : void { ps[0].z = 3; }
+    view { <div>{ps.size()}</div> }
+}
+
+app { root = App; }

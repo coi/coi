@@ -335,9 +335,18 @@ static std::string member_path_type(const std::string &path, const std::map<std:
 // A pod named without its module: from code in a module that has a pod of that name, it's that
 // one. Two modules may each have their own Run; the bare name is registered for whichever came
 // last, the module's own under Module_Run
+static const Component *g_ctx_component = nullptr;
+// a component's own pod comes first too: two components may each have a TestStruct
 static std::string pod_key(const std::string &t)
 {
-    if (g_ctx_module.empty() || t.find("::") != std::string::npos || t.find('.') != std::string::npos)
+    if (t.find("::") != std::string::npos || t.find('.') != std::string::npos)
+        return t;
+    if (g_ctx_component)
+        for (const auto &d : g_ctx_component->data)
+            if (d->name == t)
+                return g_ctx_module.empty() ? g_ctx_component->name + "_" + t
+                                            : g_ctx_module + "_" + g_ctx_component->name + "_" + t;
+    if (g_ctx_module.empty())
         return t;
     std::string own = g_ctx_module + "_" + t;
     return g_data_type_fields.count(own) ? own : t;
@@ -376,6 +385,26 @@ static bool has_data_field(const std::string& raw, const std::string& field_name
     }
 
     return false;
+}
+
+// a pod read or written by a field it doesn't have: said here, not as a C++ error later
+static void require_data_field(const std::string& type, const std::string& field, int line) {
+    if (has_data_field(type, field))
+        return;
+    std::string key = pod_key(type);
+    auto it = g_data_type_fields.find(key);
+    if (it == g_data_type_fields.end()) {
+        std::string q = key;
+        std::replace(q.begin(), q.end(), '.', '_');
+        it = g_data_type_fields.find(q);
+    }
+    std::string known;
+    if (it != g_data_type_fields.end())
+        for (const auto& f : it->second)
+            known += (known.empty() ? "" : ", ") + f;
+    ErrorHandler::type_error("'" + type + "' has no field '" + field + "'" +
+        (known.empty() ? "" : " (fields: " + known + ")"), line);
+    exit(1);
 }
 
 // int8 x = 127: a literal fits any type that holds its value
@@ -694,7 +723,6 @@ bool is_compatible_type(const std::string &source, const std::string &target)
 static std::vector<const FunctionDef *> g_free_functions;
 static const std::map<std::string, std::set<std::string>> *g_file_imports = nullptr;
 static std::string g_ctx_file;
-static const Component *g_ctx_component = nullptr;
 static bool g_ctx_test = false;   // checking a test block: expect() is allowed
 static std::set<std::string> g_component_names;
 static std::map<std::string, const Component *> g_components;   // by name, and Module_Name
@@ -1333,6 +1361,7 @@ std::string infer_expression_type(Expression *expr, const std::map<std::string, 
             {
                 return normalize_type(field_type);
             }
+            require_data_field(obj_type, member->member, member->line);
         }
 
         // a component's pub field or parameter: what it was declared as
@@ -2900,6 +2929,9 @@ static void check_function_body(const FunctionDef &method, const Component *comp
                 exit(1);
             }
             
+            if (is_data_type(obj_type))
+                require_data_field(obj_type, member_assign->member, member_assign->line);
+
             // Validate the value type
             infer_expression_type(member_assign->value.get(), current_scope);
         }

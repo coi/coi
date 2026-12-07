@@ -207,7 +207,10 @@ std::unique_ptr<Expression> Parser::parse_postfix()
                 expr = std::move(call);
             }
             else
+            {
                 expr = std::make_unique<MemberAccess>(std::move(expr), member);
+                expr->line = line;
+            }
         }
         else
         {
@@ -545,6 +548,7 @@ std::unique_ptr<Expression> Parser::parse_primary()
                 }
 
                 expr = std::make_unique<MemberAccess>(std::move(expr), member);
+                expr->line = identifier_line;
             }
             else if (current().type == TokenType::LBRACKET)
             {
