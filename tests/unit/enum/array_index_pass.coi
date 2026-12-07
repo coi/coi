@@ -1,0 +1,17 @@
+// Test: an enum indexes an array, read and write
+enum Slot { Head, Body, Feet }
+
+component EnumArrayIndex {
+    mut float[] weights = [1.0, 2.0, 3.0];
+
+    def bump(Slot s) : void {
+        weights[s] = weights[s] + 1.0;
+        weights[Slot::Feet] = 9.0;
+    }
+
+    view {
+        <div>{weights[Slot::Head]}</div>
+    }
+}
+
+app { root = EnumArrayIndex; }

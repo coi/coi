@@ -2898,7 +2898,7 @@ static void check_function_body(const FunctionDef &method, const Component *comp
                     exit(1);
                 }
             }
-            else if (index_type != "int32" && index_type != "float64" && index_type != "float32" && index_type != "unknown")
+            else if (index_type != "int32" && index_type != "float64" && index_type != "float32" && index_type != "unknown" && !is_enum_type(index_type))
             {
                 ErrorHandler::type_error("Array index must be numeric, got '" + index_type + "'", idx_assign->line);
                 exit(1);
